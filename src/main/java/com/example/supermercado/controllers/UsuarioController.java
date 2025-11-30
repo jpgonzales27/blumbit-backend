@@ -1,9 +1,10 @@
 package com.example.supermercado.controllers;
 
 import com.example.supermercado.dtos.request.UsuarioRequest;
+import com.example.supermercado.dtos.response.CustomResponse;
 import com.example.supermercado.dtos.response.UsuarioResponse;
-import com.example.supermercado.entities.Usuario;
 import com.example.supermercado.services.UsuarioService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,10 +23,11 @@ public class UsuarioController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UsuarioResponse> getUsuarioById(@PathVariable Long id) {
-        Optional<UsuarioResponse> usuario = usuarioService.findUserById(id);
-        return usuario.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+//    public ResponseEntity<Optional<UsuarioResponse>> getUsuarioById(@PathVariable Long id) {
+//        return ResponseEntity.status(HttpStatus.ACCEPTED).body(usuarioService.findUserById(id));
+//    }public
+    CustomResponse<UsuarioResponse> getUsuarioById(@PathVariable Long id) {
+        return CustomResponse.<UsuarioResponse>success(usuarioService.findUserById(id));
     }
 
     @GetMapping
@@ -34,13 +36,13 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<UsuarioResponse> createUsuario(@RequestBody UsuarioRequest usuario) {
+    public ResponseEntity<UsuarioResponse> createUsuario(@Valid @RequestBody UsuarioRequest usuario) {
         UsuarioResponse savedUsuario = usuarioService.createUsuario(usuario);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedUsuario);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UsuarioResponse> updateUsuario(@PathVariable Long id, @RequestBody UsuarioRequest usuario) {
+    public ResponseEntity<UsuarioResponse> updateUsuario(@PathVariable Long id,@Valid @RequestBody UsuarioRequest usuario) {
         UsuarioResponse savedUsuarioUpdate = usuarioService.updateUsuario(id,usuario);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedUsuarioUpdate);
     }

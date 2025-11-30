@@ -30,7 +30,7 @@ public class UsuarioResponse {
         return UsuarioResponse.builder()
                 .id(usuario.getId())
                 .email(usuario.getEmail())
-                .fechaNacimiento(usuario.getFechaNacimiento().toString())
+                .fechaNacimiento(usuario.getFechaNacimiento() != null ? usuario.getFechaNacimiento().toString() : null)
                 .nombreCompleto(usuario.getNombres()+" "+usuario.getApellidos())
                 .genero(usuario.getGenero())
                 .telefono(usuario.getTelefono())

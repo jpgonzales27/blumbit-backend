@@ -3,6 +3,7 @@ package com.example.supermercado.services;
 import com.example.supermercado.dtos.request.UsuarioRequest;
 import com.example.supermercado.dtos.response.UsuarioResponse;
 import com.example.supermercado.entities.Usuario;
+import com.example.supermercado.exceptions.NotFoundByIdException;
 import com.example.supermercado.repositories.UsuarioRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -43,7 +44,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         try {
             Usuario usuario = usuarioRepository.findById(usuarioId).orElse(null);
             if (usuario == null) {
-                throw new RuntimeException("No se encontro un usuario con el id ingresado");
+                throw new NotFoundByIdException("No se encontro un usuario con el id ingresado");
             }
             return Optional.ofNullable(UsuarioResponse.fromEntity(usuario));
         } catch (Exception e) {
@@ -68,13 +69,19 @@ public class UsuarioServiceImpl implements UsuarioService {
             usuarioBD.setDireccion(usuarioEntity.getDireccion());
             usuarioBD.setNacionalidad(usuarioEntity.getNacionalidad());
             return UsuarioResponse.fromEntity(usuarioRepository.save(usuarioBD));
-        } {
-            throw new RuntimeException("No se encontro un usuario con el id ingresado");
+        }
+        {
+            throw new NotFoundByIdException("No se encontro un usuario con el id ingresado");
         }
     }
 
     @Override
     public void deleteUsuarioById(Long usuarioId) {
-        usuarioRepository.deleteById(usuarioId);
+        Usuario usuarioBD = usuarioRepository.findById(usuarioId).orElse(null);
+        if (usuarioBD != null) {
+            usuarioRepository.deleteById(usuarioId);
+        } else {
+            throw new NotFoundByIdException("Error al eliminar el usuario");
+        }
     }
 }
