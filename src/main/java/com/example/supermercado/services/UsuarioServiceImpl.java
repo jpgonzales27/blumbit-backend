@@ -1,5 +1,7 @@
 package com.example.supermercado.services;
 
+import com.example.supermercado.dtos.request.UsuarioRequest;
+import com.example.supermercado.dtos.response.UsuarioResponse;
 import com.example.supermercado.entities.Usuario;
 import com.example.supermercado.repositories.UsuarioRepository;
 import lombok.AllArgsConstructor;
@@ -7,37 +9,68 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
-public class UsuarioServiceImpl implements UsuarioService{
+public class UsuarioServiceImpl implements UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
 
     @Override
-    public List<Usuario> findAllUsers() {
-        return usuarioRepository.findAll();
+    public List<UsuarioResponse> findAllUsers() {
+
+        // FORMA TRADICIONAL
+//        try {
+//            List<UsuarioResponse> usuarioResponses = new ArrayList<>();
+//            List<Usuario> usuarios = usuarioRepository.findAll();
+//            for(Usuario usuario : usuarios) {
+//                usuarioResponses.add(UsuarioResponse.fromEntity(usuario))
+//            }
+//            return usuarioResponses;
+//        } catch (Exception e) {
+//            throw new RuntimeException("No se pudo recuperar los usuarios");
+//        }
+
+        //USANDO LAMBDAS Y STREAMS
+        return usuarioRepository.findAll().stream()
+//                .map( usuario -> UsuarioResponse.fromEntity(usuario)).toList();
+                .map(usuario -> UsuarioResponse.fromEntity(usuario)).collect(Collectors.toList());
     }
 
     @Override
-    public Optional<Usuario> findUserById(Long usuarioId) {
-        return usuarioRepository.findById(usuarioId);
+    public Optional<UsuarioResponse> findUserById(Long usuarioId) {
+        try {
+            Usuario usuario = usuarioRepository.findById(usuarioId).orElse(null);
+            if (usuario == null) {
+                throw new RuntimeException("No se encontro un usuario con el id ingresado");
+            }
+            return Optional.ofNullable(UsuarioResponse.fromEntity(usuario));
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     @Override
-    public Usuario createUsuario(Usuario usuario) {
-        return usuarioRepository.save(usuario);
+    public UsuarioResponse createUsuario(UsuarioRequest usuarioRequest) {
+        Usuario usuario = UsuarioRequest.toEntity(usuarioRequest);
+        return UsuarioResponse.fromEntity(usuarioRepository.save(usuario));
     }
 
     @Override
-    public Usuario updateUsuario(Long usuarioId, Usuario usuario) {
+    public UsuarioResponse updateUsuario(Long usuarioId, UsuarioRequest usuarioRequest) {
         Usuario usuarioBD = usuarioRepository.findById(usuarioId).orElse(null);
-        usuarioBD.setNombres(usuario.getNombres());
-        usuarioBD.setApellidos(usuario.getApellidos());
-        usuarioBD.setEmail(usuario.getEmail());
-        usuarioBD.setDireccion(usuario.getDireccion());
-        usuarioBD.setNacionalidad(usuario.getNacionalidad());
-        return usuarioRepository.save(usuarioBD);
+        if (usuarioBD != null) {
+            Usuario usuarioEntity = UsuarioRequest.toEntity(usuarioRequest);
+            usuarioBD.setNombres(usuarioEntity.getNombres());
+            usuarioBD.setApellidos(usuarioEntity.getApellidos());
+            usuarioBD.setEmail(usuarioEntity.getEmail());
+            usuarioBD.setDireccion(usuarioEntity.getDireccion());
+            usuarioBD.setNacionalidad(usuarioEntity.getNacionalidad());
+            return UsuarioResponse.fromEntity(usuarioRepository.save(usuarioBD));
+        } {
+            throw new RuntimeException("No se encontro un usuario con el id ingresado");
+        }
     }
 
     @Override
